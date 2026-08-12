@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>السجل</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    min-height: 100vh;
+    padding: 20px;
+    color: #e2e8f0;
+  }
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-size: 26px;
+    margin: 0 0 4px;
+    color: #f8fafc;
+  }
+  header .dev {
+    font-size: 14px;
+    color: #38bdf8;
+    letter-spacing: 0.5px;
+  }
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .input-row input { flex: 1; }
+  .mic-btn {
+    width: 46px;
+    flex-shrink: 0;
+    padding: 0;
+    background: #334155;
+    color: #e2e8f0;
+    font-size: 18px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mic-btn:hover { background: #475569; }
+  .mic-btn.listening {
+    background: #ef4444;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+    70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+    100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #94a3b8;
+  }
+  .optional {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: normal;
+  }
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f1f5f9;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus { border-color: #38bdf8; }
+  button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: #38bdf8;
+    color: #0f172a;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  button:hover { background: #0ea5e9; }
+  button:active { transform: scale(0.98); }
+  .summary-print-btn {
+    margin-top: 10px;
+    background: #334155;
+    color: #e2e8f0;
+  }
+  .summary-print-btn:hover { background: #475569; }
+  .full-print-btn { margin-top: 16px; }
+  .list-title {
+    font-size: 16px;
+    color: #f8fafc;
+    margin: 0 0 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: right;
+    padding: 10px 8px;
+    border-bottom: 1px solid #334155;
+  }
+  th { color: #38bdf8; font-weight: 600; }
+  td.actions { text-align: left; white-space: nowrap; }
+  .del-btn {
+    width: auto;
+    padding: 6px 10px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+  .del-btn:hover { background: #dc2626; }
+  .group-block {
+    border: 1px solid #334155;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .group-block:last-child { margin-bottom: 0; }
+  .group-block table { margin: 0; }
+  .printable-table { background: #1e293b; }
+  .group-actions {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    background: #0f172a;
+  }
+  .group-actions button {
+    flex: 1;
+    padding: 10px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .pdf-btn {
+    background: #475569;
+    color: #f1f5f9;
+  }
+  .pdf-btn:hover { background: #64748b; }
+  .wa-btn {
+    background: #25d366;
+    color: #06210f;
+  }
+  .wa-btn:hover { background: #1fb855; }
+  .sum-row td {
+    background: #0f2e3d;
+    color: #38bdf8;
+    font-weight: bold;
+    border-top: 2px solid #38bdf8;
+    border-bottom: 2px solid #334155;
+  }
+  .empty {
+    text-align: center;
+    color: #64748b;
+    padding: 20px 0;
+    font-size: 14px;
+  }
+  .status {
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+    margin-top: -6px;
+    margin-bottom: 14px;
+    min-height: 16px;
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>اسم البقالة</h1>
+    <div class="dev">برمجة م/نورالدين - 774343111</div>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="name">الاسم</label>
+      <div class="input-row">
+        <input id="name" type="text" placeholder="أدخل الاسم" list="nameList" autocomplete="off">
+        <datalist id="nameList"></datalist>
+        <button type="button" class="mic-btn" data-target="name" onclick="toggleVoice('name', this)">🎤</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="number">المبلغ</label>
+      <div class="input-row">
+        <input id="number" type="text" inputmode="decimal" placeholder="أدخل المبلغ">
+        <button type="button" class="mic-btn" data-target="number" onclick="toggleVoice('number', this)">🎤</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="address">التاريخ</label>
+      <input id="address" type="date">
+    </div>
+    <button onclick="addEntry()">إضافة إلى السجل</button>
+    <button class="summary-print-btn" onclick="printSummaryPDF()">🖨️ طباعة ملخص الأسماء والمبالغ</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <div class="list-title">ملخص الأسماء والمبالغ</div>
+    <div id="summaryWrap"><div class="empty">لا توجد بيانات بعد</div></div>
+  </div>
+
+  <div class="card">
+    <div class="list-title">السجلات المحفوظة</div>
+    <div id="listWrap"><div class="empty">جاري التحميل...</div></div>
+    <button class="summary-print-btn full-print-btn" onclick="printFullReportPDF()">🖨️ طباعة السجل الكامل</button>
+  </div>
+</div>
+
+<script>
+let entries = [];
+let currentGroups = [];
+let recognition = null;
+let activeField = null;
+let activeBtn = null;
+
+function setupSpeechRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) return null;
+  const r = new SpeechRecognition();
+  r.lang = 'ar-SA';
+  r.continuous = false;
+  r.interimResults = false;
+  r.maxAlternatives = 1;
+
+  r.onresult = (event) => {
+    const transcript = event.results[0][0].transcript.trim();
+    if (activeField) {
+      const input = document.getElementById(activeField);
+      input.value = input.value ? (input.value + ' ' + transcript) : transcript;
+    }
+  };
+
+  r.onerror = (event) => {
+    if (event.error === 'not-allowed' || event.error === 'permission-denied') {
+      setStatus('تم رفض إذن المايكروفون - فعّله من إعدادات المتصفح');
+    } else if (event.error === 'no-speech') {
+      setStatus('لم يتم سماع أي صوت، حاول مرة أخرى');
+    } else if (event.error === 'network') {
+      setStatus('التعرف الصوتي يحتاج اتصال بالإنترنت');
+    } else {
+      setStatus('تعذر التعرف على الصوت (' + event.error + ')');
+    }
+    stopListeningUI();
+  };
+
+  r.onend = () => {
+    stopListeningUI();
+  };
+
+  return r;
+}
+
+function stopListeningUI() {
+  if (activeBtn) activeBtn.classList.remove('listening');
+  activeField = null;
+  activeBtn = null;
+}
+
+function toggleVoice(fieldId, btn) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    setStatus('المتصفح لا يدعم الإدخال الصوتي');
+    return;
+  }
+  const isSecure = window.isSecureContext || location.protocol === 'https:' || location.hostname === 'localhost';
+  if (!isSecure) {
+    setStatus('المايك يحتاج فتح الصفحة عبر رابط إنترنت (https) وليس ملف محلي');
+    return;
+  }
+  if (!recognition) recognition = setupSpeechRecognition();
+
+  // If already listening on this field, stop it
+  if (activeField === fieldId) {
+    recognition.stop();
+    stopListeningUI();
+    return;
+  }
+
+  // If listening on another field, stop that first
+  if (activeField) {
+    recognition.stop();
+  }
+
+  activeField = fieldId;
+  activeBtn = btn;
+  btn.classList.add('listening');
+  try {
+    recognition.start();
+  } catch (e) {
+    // recognition may already be starting; ignore
+  }
+}
+
+function setStatus(msg) {
+  const s = document.getElementById('status');
+  s.textContent = msg;
+  const duration = msg.length > 25 ? 4500 : 2000;
+  if (msg) setTimeout(() => { if (s.textContent === msg) s.textContent = ''; }, duration);
+}
+
+function loadEntries() {
+  try {
+    const raw = localStorage.getItem('sejal_entries');
+    entries = raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    entries = [];
+  }
+  render();
+}
+
+function saveEntries() {
+  try {
+    localStorage.setItem('sejal_entries', JSON.stringify(entries));
+  } catch (e) {
+    setStatus('تعذر الحفظ');
+  }
+}
+
+function addEntry() {
+  const name = document.getElementById('name').value.trim();
+  const number = document.getElementById('number').value.trim();
+  const address = document.getElementById('address').value.trim();
+
+  if (!name || !number) {
+    setStatus('يرجى تعبئة جميع الحقول');
+    return;
+  }
+
+  entries.unshift({ id: Date.now(), name, number, address });
+  document.getElementById('name').value = '';
+  document.getElementById('number').value = '';
+  setTodayDate();
+  document.getElementById('name').focus();
+
+  saveEntries();
+  render();
+  setStatus('تمت الإضافة بنجاح');
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  saveEntries();
+  render();
+}
+
+function updateNameSuggestions() {
+  const list = document.getElementById('nameList');
+  const uniqueNames = [...new Set(entries.map(e => e.name.trim()).filter(Boolean))];
+  list.innerHTML = uniqueNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+}
+
+function render() {
+  const wrap = document.getElementById('listWrap');
+  updateNameSuggestions();
+  if (!entries.length) {
+    wrap.innerHTML = '<div class="empty">لا توجد سجلات بعد</div>';
+    document.getElementById('summaryWrap').innerHTML = '<div class="empty">لا توجد بيانات بعد</div>';
+    return;
+  }
+
+  // تجميع السجلات حسب تطابق الاسم بالكامل (كل الأحرف متشابهة)
+  const groups = [];
+  const groupIndex = {};
+  for (const e of entries) {
+    const key = e.name.trim();
+    if (!(key in groupIndex)) {
+      groupIndex[key] = groups.length;
+      groups.push({ name: key, items: [] });
+    }
+    groups[groupIndex[key]].items.push(e);
+  }
+  currentGroups = groups;
+  renderSummary(groups);
+
+  let html = '';
+
+  groups.forEach((group, idx) => {
+    let sum = 0;
+    let rows = '';
+    for (const e of group.items) {
+      rows += `<tr>
+        <td>${escapeHtml(e.name)}</td>
+        <td>${escapeHtml(e.number)}</td>
+        <td>${escapeHtml(e.address)}</td>
+        <td class="actions no-print"><button class="del-btn" onclick="deleteEntry(${e.id})">حذف</button></td>
+      </tr>`;
+      const val = parseFloat(String(e.number).replace(/[^0-9.-]/g, ''));
+      if (!isNaN(val)) sum += val;
+    }
+
+    let sumRow = '';
+    if (group.items.length > 1) {
+      sumRow = `<tr class="sum-row">
+        <td>الإجمالي</td>
+        <td>${formatNumber(sum)}</td>
+        <td colspan="2"></td>
+      </tr>`;
+    }
+
+    html += `<div class="group-block">
+      <div class="printable-table" id="printable-${idx}">
+        <table>
+          <thead><tr><th>الاسم</th><th>المبلغ</th><th>التاريخ</th><th class="no-print"></th></tr></thead>
+          <tbody>${rows}${sumRow}</tbody>
+        </table>
+      </div>
+      <div class="group-actions no-print">
+        <button class="pdf-btn" onclick="printGroupPDF(${idx})">🖨️ طباعة PDF</button>
+        <button class="wa-btn" onclick="shareGroupPDF(${idx})">📤 إرسال واتساب</button>
+      </div>
+    </div>`;
+  });
+
+  wrap.innerHTML = html;
+}
+
+function renderSummary(groups) {
+  const summaryWrap = document.getElementById('summaryWrap');
+  if (!groups.length) {
+    summaryWrap.innerHTML = '<div class="empty">لا توجد بيانات بعد</div>';
+    return;
+  }
+
+  let rows = '';
+  for (const group of groups) {
+    let sum = 0;
+    for (const e of group.items) {
+      const val = parseFloat(String(e.number).replace(/[^0-9.-]/g, ''));
+      if (!isNaN(val)) sum += val;
+    }
+    rows += `<tr>
+      <td>${escapeHtml(group.name)}</td>
+      <td>${formatNumber(sum)}</td>
+    </tr>`;
+  }
+
+  summaryWrap.innerHTML = `
+    <div class="printable-table" id="summaryTable">
+      <table>
+        <thead><tr><th>الاسم</th><th>المبلغ الإجمالي</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function printFullReportPDF() {
+  const el = document.getElementById('listWrap');
+  if (!el || !entries.length) { setStatus('لا توجد سجلات لطباعتها'); return; }
+  if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+    setStatus('تعذر تحميل مكتبة PDF - تأكد من الاتصال بالإنترنت');
+    return;
+  }
+  setStatus('جاري إنشاء ملف السجل الكامل...');
+  try {
+    const canvas = await html2canvas(el, {
+      backgroundColor: '#0f172a',
+      scale: 2,
+      useCORS: true,
+      ignoreElements: (node) => node.classList && node.classList.contains('no-print')
+    });
+    const blob = await canvasToPdfBlob(canvas, 'السجل الكامل');
+    const fileName = 'السجل_الكامل.pdf';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setStatus('تم إنشاء ملف السجل الكامل بنجاح');
+  } catch (e) {
+    setStatus('حدث خطأ أثناء إنشاء الملف');
+  }
+}
+
+async function printSummaryPDF() {
+  const el = document.getElementById('summaryTable');
+  if (!el) { setStatus('لا توجد بيانات لطباعتها'); return; }
+  if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+    setStatus('تعذر تحميل مكتبة PDF - تأكد من الاتصال بالإنترنت');
+    return;
+  }
+  setStatus('جاري إنشاء ملف الملخص...');
+  try {
+    const canvas = await html2canvas(el, {
+      backgroundColor: '#0f172a',
+      scale: 2,
+      useCORS: true
+    });
+    const blob = await canvasToPdfBlob(canvas, 'ملخص');
+    const fileName = 'ملخص_الأسماء_والمبالغ.pdf';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setStatus('تم إنشاء ملف الملخص بنجاح');
+  } catch (e) {
+    setStatus('حدث خطأ أثناء إنشاء الملف');
+  }
+}
+
+async function printGroupPDF(idx) {
+  const group = currentGroups[idx];
+  if (!group) return;
+  const el = document.getElementById(`printable-${idx}`);
+  if (!el) { setStatus('تعذر العثور على السجل'); return; }
+  if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+    setStatus('تعذر تحميل مكتبة PDF - تأكد من الاتصال بالإنترنت');
+    return;
+  }
+  setStatus('جاري إنشاء الملف...');
+  try {
+    const canvas = await html2canvas(el, {
+      backgroundColor: '#0f172a',
+      scale: 2,
+      useCORS: true,
+      ignoreElements: (node) => node.classList && node.classList.contains('no-print')
+    });
+    const blob = await canvasToPdfBlob(canvas, group.name);
+    const fileName = `${group.name || 'سجل'}.pdf`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setStatus('تم إنشاء الملف بنجاح');
+  } catch (e) {
+    setStatus('حدث خطأ أثناء إنشاء الملف');
+  }
+}
+
+async function shareGroupPDF(idx) {
+  const group = currentGroups[idx];
+  if (!group) return;
+  const el = document.getElementById(`printable-${idx}`);
+  if (!el) { setStatus('تعذر العثور على السجل'); return; }
+  if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+    setStatus('تعذر تحميل مكتبة PDF - تأكد من الاتصال بالإنترنت');
+    return;
+  }
+  setStatus('جاري تجهيز الملف للمشاركة...');
+  try {
+    const canvas = await html2canvas(el, {
+      backgroundColor: '#0f172a',
+      scale: 2,
+      useCORS: true,
+      ignoreElements: (node) => node.classList && node.classList.contains('no-print')
+    });
+    const blob = await canvasToPdfBlob(canvas, group.name);
+    const fileName = `${group.name || 'سجل'}.pdf`;
+    const file = new File([blob], fileName, { type: 'application/pdf' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: fileName,
+          text: `سجل بيانات ${group.name}`
+        });
+        setStatus('تم فتح قائمة المشاركة');
+      } catch (e) {
+        if (e.name !== 'AbortError') setStatus('تعذر المشاركة');
+        else setStatus('تم إلغاء المشاركة');
+      }
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      const msg = encodeURIComponent(`سجل بيانات ${group.name} - تم تحميل الملف، الرجاء إرفاقه يدوياً`);
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+      setStatus('تم تنزيل الملف - أرفقه يدوياً في واتساب');
+    }
+  } catch (e) {
+    setStatus('حدث خطأ أثناء تجهيز الملف');
+  }
+}
+
+async function canvasToPdfBlob(canvas, groupName) {
+  const { jsPDF } = window.jspdf;
+  const pageWidth = 210;
+  const margin = 10;
+  const contentWidth = pageWidth - margin * 2;
+  const imgWidth = contentWidth;
+  const imgHeight = (canvas.height * imgWidth) / canvas.width;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const pageHeight = 297;
+
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+
+  const imgData = canvas.toDataURL('image/png');
+
+  if (imgHeight <= pageHeight - margin * 2) {
+    doc.addImage(imgData, 'PNG', margin, margin, imgWidth, imgHeight);
+  } else {
+    // تقسيم الصورة على عدة صفحات إذا كانت طويلة
+    let position = 0;
+    const pageContentHeight = pageHeight - margin * 2;
+    const ratio = canvas.width / imgWidth;
+    const pageCanvasHeight = pageContentHeight * ratio;
+    let remainingHeight = canvas.height;
+    let first = true;
+
+    while (remainingHeight > 0) {
+      if (!first) {
+        doc.addPage();
+        doc.setFillColor(15, 23, 42);
+        doc.rect(0, 0, pageWidth, pageHeight, 'F');
+      }
+      const sliceCanvas = document.createElement('canvas');
+      sliceCanvas.width = canvas.width;
+      sliceCanvas.height = Math.min(pageCanvasHeight, remainingHeight);
+      const ctx = sliceCanvas.getContext('2d');
+      ctx.drawImage(canvas, 0, position, canvas.width, sliceCanvas.height, 0, 0, canvas.width, sliceCanvas.height);
+      const sliceData = sliceCanvas.toDataURL('image/png');
+      const sliceHeightMm = (sliceCanvas.height * imgWidth) / canvas.width;
+      doc.addImage(sliceData, 'PNG', margin, margin, imgWidth, sliceHeightMm);
+
+      position += sliceCanvas.height;
+      remainingHeight -= sliceCanvas.height;
+      first = false;
+    }
+  }
+
+  return doc.output('blob');
+}
+
+function formatNumber(n) {
+  if (Number.isInteger(n)) return String(n);
+  return n.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function setTodayDate() {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  document.getElementById('address').value = `${yyyy}-${mm}-${dd}`;
+}
+
+loadEntries();
+setTodayDate();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
